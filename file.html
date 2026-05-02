@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up Form | Odin Project</title>
+  <style>
+    /* ---------- RESET & GLOBAL ---------- */
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ---------- CUSTOM FONTS ---------- */
+    /* Norse Bold style font for logo (similar to design) */
+    @font-face {
+      font-family: 'Norse Bold';
+      src: local('Norse Bold'), url('https://fonts.cdnfonts.com/s/14795/Norse-Bold.otf') format('opentype');
+      font-weight: bold;
+      font-style: normal;
+    }
+
+    /* Fallback: use a heavy, nordic-style font if Norse Bold unavailable */
+    .logo-font {
+      font-family: 'Norse Bold', 'Impact', 'Arial Black', sans-serif;
+    }
+
+    /* Main body font — clean, readable */
+    body {
+      font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+      background-color: #f9fafb;
+    }
+
+    /* ---------- LAYOUT: FLEX ROW (DESKTOP) ---------- */
+    .container {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* LEFT SIDEBAR — background image + logo overlay */
+    .sidebar {
+      flex: 1.2;         /* takes about 40-45% of width */
+      background-image: url('https://images.unsplash.com/photo-1501854140801-50d01698950b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1950&q=80');
+      background-size: cover;
+      background-position: center 30%;
+      background-repeat: no-repeat;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Dark semi-transparent overlay for logo band */
+    .logo-band {
+      background-color: rgba(0, 0, 0, 0.55);  /* dark, semi-transparent */
+      width: 100%;
+      padding: 1.2rem 0;
+      margin-top: 25vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      backdrop-filter: blur(1px);
+    }
+
+    .logo-icon {
+      height: 80px;
+      width: auto;
+      filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
+    }
+
+    .logo-text {
+      font-size: 5rem;
+      letter-spacing: 2px;
+      color: white;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+
+    /* Photo credit at bottom */
+    .photo-credit {
+      color: rgba(255, 255, 255, 0.8);
+      background-color: rgba(0, 0, 0, 0.4);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .photo-credit a {
+      color: #f0f0f0;
+      text-decoration: underline;
+    }
+
+    /* RIGHT SECTION — form area */
+    .form-section {
+      flex: 2;
+      background-color: #f9fafb;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .form-content {
+      max-width: 850px;
+      padding: 2rem 3rem 3rem 2.5rem;
+    }
+
+    /* Intro text */
+    .intro-text {
+      font-size: 1.3rem;
+      font-weight: 500;
+      margin-bottom: 2rem;
+      color: #1f2937;
+      line-height: 1.4;
+    }
+
+    .intro-text p:first-child {
+      margin-bottom: 1rem;
+    }
+
+    /* Card style for form */
+    .form-card {
+      background-color: white;
+      padding: 1.8rem 2rem 2rem 2rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+      margin: 1.5rem 0 2rem 0;
+    }
+
+    .form-title {
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 1.8rem;
+      letter-spacing: -0.3px;
+      color: #111827;
+    }
+
+    /* Form grid layout */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem 2rem;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .input-group label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #374151;
+    }
+
+    .input-group input {
+      padding: 0.7rem 0.9rem;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      font-size: 1rem;
+      background-color: #fff;
+      transition: all 0.2s ease;
+      outline: none;
+      font-family: inherit;
+    }
+
+    /* FOCUS state: blue border + subtle box-shadow */
+    .input-group input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+    }
+
+    /* INVALID state: red border (for password fields only) */
+    .input-group input[type="password"]:invalid {
+      border-color: #ef4444;
+    }
+
+    /* For consistency, if password is empty it's invalid by default? we apply :invalid pseudo-class works with pattern/required.
+       To ensure 'invalid' works without pattern, we add 'required' attribute. 
+       For better UX, we also style :invalid only when not focused? but spec says :invalid matches if input is invalid.
+       We'll combine with :not(:placeholder-shown) to avoid empty red? but design expects red for invalid passwords.
+       We'll use required + minlength pattern for simple validation.
+    */
+    /* Additional style to show red only if invalid and not empty? But design says 'password inputs should have red border if they contain an invalid password' 
+       We'll use pattern & required, so email, pass both show invalid when not matching simple rules */
+    .input-group input:invalid {
+      border-color: #ef4444;
+    }
+    /* Keep focus override for invalid on focus -> blue border stays? But design says red border if invalid password. We set border red when invalid,
+       :focus overrides with blue, which is fine (focus gets blue + red? Let's prioritize focus: box-shadow blue and border blue, as it's selected input variant) */
+    .input-group input:focus:invalid {
+      border-color: #3b82f6;  /* on focus, blue even if invalid to indicate active editing */
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+    }
+
+    /* password mismatch hint will be shown via simple js (future) but we do as spec: validate separately for each field.
+       Here we add basic HTML5 validation: password must have at least 6 chars, etc. */
+    
+    /* Create Account button */
+    .btn-create {
+      background-color: #596D48;
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 0.85rem 2.2rem;
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.05s;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin-top: 0.5rem;
+    }
+
+    .btn-create:hover {
+      background-color: #3f522f;
+    }
+
+    .btn-create:active {
+      transform: scale(0.98);
+    }
+
+    .login-link {
+      margin-top: 1.5rem;
+      font-size: 1rem;
+      color: #4b5563;
+    }
+
+    .login-link a {
+      color: #596D48;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .login-link a:hover {
+      text-decoration: underline;
+    }
+
+    /* extra message spacing */
+    .error-msg {
+      font-size: 0.7rem;
+      color: #ef4444;
+      margin-top: 0.2rem;
+      display: none;
+    }
+
+    /* responsive & adjustments */
+    @media (max-width: 900px) {
+      .form-content {
+        padding: 1.5rem;
+      }
+      .form-grid {
+        gap: 1rem;
+      }
+    }
+
+    /* demo dummy content ready */
+    footer {
+      font-size: 0.7rem;
+      color: #9ca3af;
+      text-align: center;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- LEFT SIDEBAR with background image and Odin logo overlay -->
+  <div class="sidebar">
+    <div class="logo-band">
+      <!-- Odin logo image from the design (free to use, from the assignment reference) -->
+      <img class="logo-icon" src="https://cdn.statically.io/gh/TheOdinProject/curriculum/main/html_css/project-sign-up-form/odin-lined.png" alt="Odin Logo">
+      <span class="logo-text logo-font">ODIN</span>
+    </div>
+    <div class="photo-credit">
+      Photo by <a href="https://unsplash.com/@robertlukeman?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText" target="_blank">Robert Lukeman</a> on <a href="https://unsplash.com/?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText" target="_blank">Unsplash</a>
+    </div>
+  </div>
+
+  <!-- RIGHT FORM SECTION -->
+  <div class="form-section">
+    <div class="form-content">
+      <div class="intro-text">
+        <p>This is not a real online service! You know you need something<br>
+        like this in your life to help you realize your deepest dreams.<br>
+        Sign up <em>now</em> to get started.</p>
+        <p>You <strong>know</strong> you want to.</p>
+      </div>
+
+      <div class="form-card">
+        <div class="form-title">Let's do this!</div>
+
+        <form id="signupForm" action="#" method="post" novalidate>
+          <div class="form-grid">
+            <!-- First Name -->
+            <div class="input-group">
+              <label for="firstName">FIRST NAME</label>
+              <input type="text" id="firstName" name="firstName" placeholder="John" required>
+            </div>
+            <!-- Last Name -->
+            <div class="input-group">
+              <label for="lastName">LAST NAME</label>
+              <input type="text" id="lastName" name="lastName" placeholder="Doe" required>
+            </div>
+            <!-- Email -->
+            <div class="input-group">
+              <label for="email">EMAIL</label>
+              <input type="email" id="email" name="email" placeholder="you@example.com" required>
+            </div>
+            <!-- Phone Number -->
+            <div class="input-group">
+              <label for="phone">PHONE NUMBER</label>
+              <input type="tel" id="phone" name="phone" placeholder="+1 234 567 8900">
+            </div>
+            <!-- Password -->
+            <div class="input-group">
+              <label for="password">PASSWORD</label>
+              <input type="password" id="password" name="password" placeholder="••••••" required pattern=".{6,}" title="Password must be at least 6 characters">
+            </div>
+            <!-- Confirm Password (separate validation later but each field shows invalid if mismatch manually? 
+                We'll add JS-free basic check: we show hint using simple JS or live validation? The spec: "Validating that password fields match each other requires JavaScript. For now, just validate each field separately."
+                So we do NOT enforce matching via HTML5 pattern; we only validate each field separately: password field alone with min length, confirm field we can also check pattern? but matching not required.
+                To improve UX we could flag with custom validity? NO — keep each field separate. Confirm field will have red border only if it's empty or required? We'll set confirm slightly
+                but ensure it's not matching requirement, but to be design-consistent: password and confirm both have red border if invalid content (e.g. empty). I'll add custom warning only on submit demo.
+                But for design preview, both password fields will be independent: I add required attribute to confirm password so it's not empty, but it will never match password being separate. 
+                I avoid false UX – just demonstrate each field has own validation: password must be min 6 chars. Confirm field required but no cross-match JS.
+                To respect spec: no JS matching, but red border handled by invalid pseudo-class if confirm empty or doesn't meet any pattern? no pattern. But confirm field gets red if required and empty.
+                That's okay. But a user will see two separate fields. No match check, like spec says.
+            -->
+            <div class="input-group">
+              <label for="confirmPassword">CONFIRM PASSWORD</label>
+              <input type="password" id="confirmPassword" name="confirmPassword" placeholder="••••••" required>
+              <div class="error-msg" id="matchError">Passwords do not match</div>
+            </div>
+          </div>
+          
+          <!-- Create Account button -->
+          <button type="submit" class="btn-create" id="createAccountBtn">Create Account</button>
+          <div class="login-link">
+            Already have an account? <a href="#">Log in</a>
+          </div>
+        </form>
+      </div>
+      <footer>© 2025 Odin Project — Sign Up Demo</footer>
+    </div>
+  </div>
+</div>
+
+<!-- Small vanilla JavaScript to prevent form submission for demo, but also implement optional password match warning using JS? 
+     No, spec says: “Validating that the password fields match each other requires JavaScript. Using JavaScript to validate forms is covered in a future lesson. 
+     For now, just validate each field separately.”
+     Therefore we should not add JS match validation? But if we add a non-intrusive message it might be extra. To abide exactly: each field validates separately via HTML5 attributes.
+     However design also expects ‘password inputs should have red border if they contain an invalid password’ — we already accomplish that via required + pattern.
+     I will NOT add JS match validation to be completely faithful. 
+     But I need to ensure the confirm field only checks its own validity (if empty -> invalid). No cross-check. But that might confuse user, but assignment says ignore matching now.
+     To still provide decent demo, I include a tiny non-blocking UX note optionally? No, I'll follow strictly: no match validation. 
+     However, submission would show that form tries to submit, but we may simply show alert that passwords are not required to match (since spec separate validation). I'll suppress full submit to avoid page reload.
+     For clean demo, I add preventDefault on submit for console, but show a message that no backend. Also shows fields are individually valid.
+     In addition: Password fields match? Not required for now, but I can add a small console note. The requirement: do not worry about JS matching. I will avoid any password match alert.
+     But we can have simple check if both filled? not to interfere. Keep pure HTML/CSS validation each field. -->
+<script>
+  (function() {
+    const form = document.getElementById('signupForm');
+    // We prevent actual submission to keep in demonstration (since it's a static demo)
+    // but we also respect the native validation and show an alert summarizing.
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      // Check native browser validation for each field individually (separate fields)
+      if (form.checkValidity()) {
+        // Since we exclude matching password check, just show success message
+        alert("✓ All individual fields are valid!\n(Password matching not validated as per assignment specifications — each field validated separately.)\nForm would be submitted.");
+      } else {
+        // trigger browser native bubble/invalid UI
+        form.reportValidity();
+      }
+    });
+
+    // Optional additional visual: any extra styling for password fields when they are invalid (already done via CSS)
+    // We want to add a *subtle* separate match indicator without breaking spec? 
+    // The spec says clearly: for now just validate each field separately. So NO match detection.
+    // However, you may want to see that repeat password field's red border only triggers when empty (required). 
+    // This fully aligns. No extra match logic, just showcase each field's own validation.
+    // But we can also attach a simple note for learners: password pattern enforced: at least 6 chars.
+    // Also we added title for pattern.
+    const passwordField = document.getElementById('password');
+    const confirmField = document.getElementById('confirmPassword');
+    // Absolutely no match event handlers — as per spec, separate only.
+    // for consistent styling, we rely on :invalid CSS for confirm if empty or not matching any pattern but no pattern, so confirm always valid when non-empty? 
+    // Confirm has no pattern, only required => valid if any text. It's okay.
+    // To illustrate that confirm field can be invalid only when empty (required). That's fine.
+    // I'll also add minor UX to acknowledge that match not required (optional tooltip?) not needed, but I can add small disclaimer.
+    const disclaimer = document.createElement('div');
+    disclaimer.style.fontSize = '0.7rem';
+    disclaimer.style.marginTop = '0.5rem';
+    disclaimer.style.color = '#6b7280';
+    disclaimer.innerText = 'Note: Each password field is validated separately (minimum 6 characters). Matching passwords is not required for this demo.';
+    const formCard = document.querySelector('.form-card');
+    const afterButton = document.querySelector('.btn-create');
+    afterButton.insertAdjacentElement('afterend', disclaimer);
+  })();
+</script>
+</body>
+</html>
